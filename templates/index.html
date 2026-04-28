@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能能源新闻搜索系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .search-section {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 30px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 15px 20px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .search-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .btn {
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(17, 153, 142, 0.3);
+        }
+
+        .options-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .option-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .option-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+
+        .keyword-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .keyword-tag {
+            padding: 8px 16px;
+            background: #f0f4ff;
+            color: #667eea;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+            user-select: none;
+        }
+
+        .keyword-tag:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .keyword-tag.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .source-select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .source-select:focus {
+            border-color: #667eea;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f5f7fa;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab:hover {
+            color: #667eea;
+        }
+
+        .tab.active {
+            color: #667eea;
+            background: white;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 20px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .results-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f5f7fa;
+            border-radius: 10px;
+        }
+
+        .stats-info {
+            display: flex;
+            gap: 30px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .news-item {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .news-item:hover {
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .news-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .news-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+            cursor: pointer;
+        }
+
+        .news-title:hover {
+            color: #667eea;
+        }
+
+        .news-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 13px;
+            color: #888;
+        }
+
+        .news-source {
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+        }
+
+        .relevance-badge {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-weight: 600;
+        }
+
+        .news-content {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .news-summary {
+            background: #f5f7fa;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 15px;
+        }
+
+        .news-summary-title {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .news-keywords {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .news-keyword {
+            padding: 5px 12px;
+            background: #e8f0ff;
+            color: #667eea;
+            border-radius: 15px;
+            font-size: 13px;
+        }
+
+        .news-keyword.highlighted {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .keywords-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .cloud-keyword {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .cloud-keyword:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .source-summary-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .source-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .source-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .source-count {
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-weight: 600;
+        }
+
+        .sentiment-badge {
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-weight: 600;
+        }
+
+        .sentiment-positive {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .sentiment-negative {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .sentiment-neutral {
+            background: #666;
+            color: white;
+        }
+
+        .source-summary {
+            background: #f5f7fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            line-height: 1.7;
+        }
+
+        .topic-section {
+            margin-top: 15px;
+        }
+
+        .topic-title {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .topic-item {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+
+        .topic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .topic-keyword {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .topic-count {
+            color: #888;
+            font-size: 14px;
+        }
+
+        .related-news-list {
+            list-style: none;
+        }
+
+        .related-news-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+        }
+
+        .related-news-item:last-child {
+            border-bottom: none;
+        }
+
+        .related-news-date {
+            color: #888;
+            margin-left: 10px;
+        }
+
+        .add-news-section {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus {
+            border-color: #667eea;
+        }
+
+        .form-textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .extraction-result {
+            background: #f5f7fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .extraction-title {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .entity-section {
+            margin-bottom: 15px;
+        }
+
+        .entity-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #888;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .empty-state-text {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .chart-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            gap: 20px;
+            height: 200px;
+            padding: 20px 0;
+        }
+
+        .bar-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .bar {
+            width: 40px;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            border-radius: 5px 5px 0 0;
+            transition: height 0.5s;
+            position: relative;
+        }
+
+        .bar-value {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .bar-label {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+            max-width: 60px;
+            word-wrap: break-word;
+        }
+
+        @media (max-width: 768px) {
+            .search-box {
+                flex-direction: column;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .options-section {
+                grid-template-columns: 1fr;
+            }
+
+            .results-stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .stats-info {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 智能能源新闻搜索系统</h1>
+            <p>智能搜索、关键词提取、自动摘要、多源分析</p>
+        </div>
+
+        <div class="main-card">
+            <div class="search-section">
+                <div class="search-box">
+                    <input type="text" class="search-input" id="searchQuery" placeholder="输入搜索关键词，例如：电力、能源、石油、天然气...">
+                    <button class="btn btn-primary" onclick="performSearch()">
+                        🔍 搜索
+                    </button>
+                </div>
+
+                <div class="options-section">
+                    <div class="option-card">
+                        <h3>🎯 重点关注关键词（点击选择）</h3>
+                        <div class="keyword-tags" id="highlightKeywords">
+                            <span class="keyword-tag" onclick="toggleKeyword(this)">电力</span>
+                            <span class="keyword-tag" onclick="toggleKeyword(this)">能源</span>
+                            <span class="keyword-tag" onclick="toggleKeyword(this)">石油</span>
+                            <span class="keyword-tag" onclick="toggleKeyword(this)">天然气</span>
+                            <span class="keyword-tag" onclick="toggleKeyword(this)">煤炭</span>
+                            <span class="keyword-tag" onclick="toggleKeyword(this)">新能源</span>
+                            <span class="keyword-tag" onclick="toggleKeyword(this)">可再生能源</span>
+                            <span class="keyword-tag" onclick="toggleKeyword(this)">核能</span>
+                            <span class="keyword-tag" onclick="toggleKeyword(this)">水电</span>
+                            <span class="keyword-tag" onclick="toggleKeyword(this)">风电</span>
+                            <span class="keyword-tag" onclick="toggleKeyword(this)">光伏</span>
+                            <span class="keyword-tag" onclick="toggleKeyword(this)">氢能</span>
+                        </div>
+                    </div>
+
+                    <div class="option-card">
+                        <h3>📰 选择能源网站（可选）</h3>
+                        <select class="source-select" id="sourceSelect" multiple size="5">
+                            <option value="国家能源局">国家能源局</option>
+                            <option value="中国石油天然气集团">中国石油天然气集团</option>
+                            <option value="中国石油化工集团">中国石油化工集团</option>
+                            <option value="中国海洋石油集团">中国海洋石油集团</option>
+                            <option value="国家电网公司">国家电网公司</option>
+                            <option value="中国南方电网">中国南方电网</option>
+                            <option value="中国电力建设集团">中国电力建设集团</option>
+                            <option value="中国能源建设集团">中国能源建设集团</option>
+                        </select>
+                        <p style="margin-top: 10px; color: #888; font-size: 13px;">按住Ctrl键可多选</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('search')">
+                    🔍 搜索结果
+                </div>
+                <div class="tab" onclick="switchTab('summary')">
+                    📊 能源网站总结
+                </div>
+                <div class="tab" onclick="switchTab('add')">
+                    ➕ 添加新闻
+                </div>
+                <div class="tab" onclick="switchTab('scrape')">
+                    🌐 抓取网页
+                </div>
+            </div>
+
+            <div class="tab-content active" id="tab-search">
+                <div id="searchResults">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📰</div>
+                        <div class="empty-state-text">输入关键词开始搜索</div>
+                        <div>支持搜索：电力、能源、石油、天然气、新能源等关键词</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="tab-summary">
+                <div style="margin-bottom: 20px;">
+                    <button class="btn btn-primary" onclick="generateSummary()">
+                        📊 生成能源网站总结
+                    </button>
+                </div>
+                <div id="summaryResults">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <div class="empty-state-text">点击按钮生成各能源网站的总结报告</div>
+                        <div>系统将智能分析每个网站的新闻内容，提取关键信息</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="tab-add">
+                <div class="add-news-section">
+                    <div class="form-group">
+                        <label class="form-label">新闻标题 *</label>
+                        <input type="text" class="form-input" id="newsTitle" placeholder="输入新闻标题">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">新闻内容 *</label>
+                        <textarea class="form-input form-textarea" id="newsContent" placeholder="输入新闻内容..."></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">来源网站</label>
+                            <input type="text" class="form-input" id="newsSource" placeholder="例如：国家能源局">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">发布日期</label>
+                            <input type="date" class="form-input" id="newsDate">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">原文链接</label>
+                        <input type="url" class="form-input" id="newsUrl" placeholder="https://...">
+                    </div>
+
+                    <div style="display: flex; gap: 15px;">
+                        <button class="btn btn-success" onclick="addNews()">
+                            ✅ 添加新闻
+                        </button>
+                        <button class="btn btn-secondary" onclick="extractFromContent()">
+                            🔑 提取关键词
+                        </button>
+                    </div>
+
+                    <div id="extractionResult" style="display: none;"></div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="tab-scrape">
+                <div class="add-news-section">
+                    <div class="form-group">
+                        <label class="form-label">网页URL *</label>
+                        <input type="url" class="form-input" id="scrapeUrl" placeholder="https://example.com/news/article">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">来源名称（可选）</label>
+                        <input type="text" class="form-input" id="scrapeSource" placeholder="例如：国家能源局">
+                    </div>
+
+                    <div style="display: flex; gap: 15px;">
+                        <button class="btn btn-success" onclick="scrapeUrl()">
+                            🌐 抓取并添加
+                        </button>
+                    </div>
+
+                    <div id="scrapeResult" style="display: none; margin-top: 20px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedHighlightKeywords = [];
+
+        function toggleKeyword(element) {
+            element.classList.toggle('selected');
+            const keyword = element.textContent;
+            if (element.classList.contains('selected')) {
+                if (!selectedHighlightKeywords.includes(keyword)) {
+                    selectedHighlightKeywords.push(keyword);
+                }
+            } else {
+                selectedHighlightKeywords = selectedHighlightKeywords.filter(kw => kw !== keyword);
+            }
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById('tab-' + tabName).classList.add('active');
+        }
+
+        function getSelectedSources() {
+            const select = document.getElementById('sourceSelect');
+            const selected = [];
+            for (let option of select.options) {
+                if (option.selected) {
+                    selected.push(option.value);
+                }
+            }
+            return selected;
+        }
+
+        async function performSearch() {
+            const query = document.getElementById('searchQuery').value.trim();
+            const sources = getSelectedSources();
+            
+            const resultsDiv = document.getElementById('searchResults');
+            
+            if (!query && selectedHighlightKeywords.length === 0 && sources.length === 0) {
+                resultsDiv.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📰</div>
+                        <div class="empty-state-text">请输入搜索关键词或选择重点关键词</div>
+                        <div>支持搜索：电力、能源、石油、天然气、新能源等关键词</div>
+                    </div>
+                `;
+                return;
+            }
+
+            resultsDiv.innerHTML = `
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    <div>正在搜索中...</div>
+                </div>
+            `;
+
+            try {
+                const response = await fetch('/api/search', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        query: query,
+                        highlight_keywords: selectedHighlightKeywords,
+                        sources: sources,
+                        max_results: 50
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displaySearchResults(data);
+                } else {
+                    resultsDiv.innerHTML = `
+                        <div class="alert alert-error">
+                            ❌ 搜索失败：${data.error}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = `
+                    <div class="alert alert-error">
+                        ❌ 网络错误：${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        function displaySearchResults(data) {
+            const resultsDiv = document.getElementById('searchResults');
+
+            if (data.total_results === 0) {
+                resultsDiv.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔍</div>
+                        <div class="empty-state-text">未找到相关新闻</div>
+                        <div>尝试使用其他关键词搜索</div>
+                    </div>
+                `;
+                return;
+            }
+
+            let statsHtml = `
+                <div class="results-stats">
+                    <div class="stats-info">
+                        <div class="stat-item">
+                            <div class="stat-number">${data.total_results}</div>
+                            <div class="stat-label">搜索结果</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">${Object.keys(data.source_stats).length}</div>
+                            <div class="stat-label">信息来源</div>
+                        </div>
+                    </div>
+                    <div>
+                        <span style="color: #888;">查询：</span>
+                        <strong>${data.query || '全部'}</strong>
+                        ${data.highlight_keywords.length > 0 ? `
+                            <span style="margin-left: 15px; color: #888;">重点关注：</span>
+                            <strong>${data.highlight_keywords.join(', ')}</strong>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+
+            if (data.top_keywords && data.top_keywords.length > 0) {
+                statsHtml += `
+                    <div class="keywords-cloud">
+                        ${data.top_keywords.map(kw => `
+                            <span class="cloud-keyword" onclick="document.getElementById('searchQuery').value='${kw.keyword}'; performSearch();">
+                                ${kw.keyword} (${kw.count})
+                            </span>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            if (data.source_stats && Object.keys(data.source_stats).length > 0) {
+                const sortedSources = Object.entries(data.source_stats).sort((a, b) => b[1] - a[1]);
+                const maxValue = Math.max(...sortedSources.map(s => s[1]));
+                
+                statsHtml += `
+                    <div class="chart-container" style="margin-top: 20px;">
+                        <div class="chart-title">📊 来源分布</div>
+                        <div class="bar-chart">
+                            ${sortedSources.slice(0, 6).map(([source, count]) => `
+                                <div class="bar-item">
+                                    <div class="bar" style="height: ${(count / maxValue) * 160}px;">
+                                        <div class="bar-value">${count}</div>
+                                    </div>
+                                    <div class="bar-label">${source.replace(/集团|公司|局/g, '')}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            let resultsHtml = data.results.map(news => {
+                const highlightedKeywords = news.keywords.filter(kw => 
+                    selectedHighlightKeywords.includes(kw)
+                );
+
+                return `
+                    <div class="news-item">
+                        <div class="news-header">
+                            <div>
+                                <div class="news-title" onclick="window.open('${news.source_url}', '_blank')">
+                                    📰 ${news.title}
+                                </div>
+                                <div class="news-meta" style="margin-top: 8px;">
+                                    <span class="news-source">${news.source}</span>
+                                    ${news.publish_date ? `<span>📅 ${news.publish_date}</span>` : ''}
+                                    ${news.relevance_score > 0 ? `<span class="relevance-badge">相关度 ${news.relevance_score}%</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+
+                        ${news.summary ? `
+                            <div class="news-summary">
+                                <div class="news-summary-title">📝 智能摘要</div>
+                                <div>${news.summary}</div>
+                            </div>
+                        ` : ''}
+
+                        <div class="news-content">${news.content}</div>
+
+                        ${news.keywords && news.keywords.length > 0 ? `
+                            <div class="news-keywords">
+                                ${news.keywords.map(kw => `
+                                    <span class="news-keyword ${highlightedKeywords.includes(kw) ? 'highlighted' : ''}">
+                                        ${highlightedKeywords.includes(kw) ? '⭐' : '🔑'} ${kw}
+                                    </span>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            resultsDiv.innerHTML = statsHtml + resultsHtml;
+        }
+
+        async function generateSummary() {
+            const summaryDiv = document.getElementById('summaryResults');
+
+            summaryDiv.innerHTML = `
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    <div>正在生成总结报告...</div>
+                </div>
+            `;
+
+            try {
+                const response = await fetch('/api/summarize_by_source', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        sources: getSelectedSources(),
+                        highlight_keywords: selectedHighlightKeywords
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displaySummaryResults(data);
+                } else {
+                    summaryDiv.innerHTML = `
+                        <div class="alert alert-error">
+                            ❌ 生成失败：${data.error}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                summaryDiv.innerHTML = `
+                    <div class="alert alert-error">
+                        ❌ 网络错误：${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        function displaySummaryResults(data) {
+            const summaryDiv = document.getElementById('summaryResults');
+
+            if (!data.source_summaries || data.source_summaries.length === 0) {
+                summaryDiv.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <div class="empty-state-text">暂无数据可总结</div>
+                        <div>请先添加新闻或进行搜索</div>
+                    </div>
+                `;
+                return;
+            }
+
+            const sentimentEmoji = {
+                'positive': '😊',
+                'negative': '😟',
+                'neutral': '😐'
+            };
+
+            const sentimentText = {
+                'positive': '正面',
+                'negative': '负面',
+                'neutral': '中性'
+            };
+
+            let html = data.source_summaries.map(summary => `
+                <div class="source-summary-card">
+                    <div class="source-header">
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <span class="source-name">🏢 ${summary.source}</span>
+                            <span class="source-count">${summary.news_count} 条新闻</span>
+                            <span class="sentiment-badge sentiment-${summary.sentiment}">
+                                ${sentimentEmoji[summary.sentiment]} ${sentimentText[summary.sentiment]}
+                            </span>
+                        </div>
+                    </div>
+
+                    ${summary.summary ? `
+                        <div class="source-summary">
+                            <strong>📝 综合摘要：</strong>${summary.summary}
+                        </div>
+                    ` : ''}
+
+                    ${summary.keywords && summary.keywords.length > 0 ? `
+                        <div class="topic-section">
+                            <div class="topic-title">🔑 热门关键词</div>
+                            <div class="news-keywords">
+                                ${summary.keywords.map(kw => `
+                                    <span class="news-keyword ${summary.highlighted_keywords?.includes(kw) ? 'highlighted' : ''}">
+                                        ${summary.highlighted_keywords?.includes(kw) ? '⭐' : '🔑'} ${kw}
+                                    </span>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    ${summary.key_topics && summary.key_topics.length > 0 ? `
+                        <div class="topic-section">
+                            <div class="topic-title">📌 重点关注话题</div>
+                            ${summary.key_topics.map(topic => `
+                                <div class="topic-item">
+                                    <div class="topic-header">
+                                        <span class="topic-keyword">⭐ ${topic.topic}</span>
+                                        <span class="topic-count">提及 ${topic.mention_count} 次</span>
+                                    </div>
+                                    ${topic.related_news && topic.related_news.length > 0 ? `
+                                        <ul class="related-news-list">
+                                            ${topic.related_news.map(news => `
+                                                <li class="related-news-item">
+                                                    📰 ${news.title}
+                                                    ${news.date ? `<span class="related-news-date">${news.date}</span>` : ''}
+                                                </li>
+                                            `).join('')}
+                                        </ul>
+                                    ` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+
+            summaryDiv.innerHTML = html;
+        }
+
+        async function addNews() {
+            const title = document.getElementById('newsTitle').value.trim();
+            const content = document.getElementById('newsContent').value.trim();
+            const source = document.getElementById('newsSource').value.trim();
+            const date = document.getElementById('newsDate').value;
+            const url = document.getElementById('newsUrl').value.trim();
+
+            if (!title || !content) {
+                alert('请填写新闻标题和内容');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/add_news', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        title: title,
+                        content: content,
+                        source: source,
+                        source_url: url,
+                        publish_date: date
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('✅ 新闻添加成功！');
+                    document.getElementById('newsTitle').value = '';
+                    document.getElementById('newsContent').value = '';
+                    document.getElementById('newsSource').value = '';
+                    document.getElementById('newsDate').value = '';
+                    document.getElementById('newsUrl').value = '';
+                } else {
+                    alert('❌ 添加失败：' + data.error);
+                }
+            } catch (error) {
+                alert('❌ 网络错误：' + error.message);
+            }
+        }
+
+        async function extractFromContent() {
+            const content = document.getElementById('newsContent').value.trim();
+            
+            if (!content) {
+                alert('请先输入新闻内容');
+                return;
+            }
+
+            const resultDiv = document.getElementById('extractionResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = `
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    <div>正在提取关键词...</div>
+                </div>
+            `;
+
+            try {
+                const [keywordsRes, summaryRes] = await Promise.all([
+                    fetch('/api/extract_keywords', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            text: content,
+                            top_k: 15,
+                            highlight_keywords: selectedHighlightKeywords
+                        })
+                    }),
+                    fetch('/api/summarize', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            text: content,
+                            sentence_count: 3,
+                            keywords: selectedHighlightKeywords
+                        })
+                    })
+                ]);
+
+                const keywordsData = await keywordsRes.json();
+                const summaryData = await summaryRes.json();
+
+                let html = '<div class="extraction-result">';
+
+                if (summaryData.success && summaryData.summary) {
+                    html += `
+                        <div class="extraction-title">📝 智能摘要</div>
+                        <p style="line-height: 1.7; color: #333;">${summaryData.summary}</p>
+                    `;
+                }
+
+                if (keywordsData.success && keywordsData.keywords.length > 0) {
+                    html += `
+                        <div class="extraction-title" style="margin-top: 20px;">🔑 提取的关键词</div>
+                        <div class="news-keywords">
+                            ${keywordsData.keywords.map(kw => `
+                                <span class="news-keyword ${kw.is_highlight ? 'highlighted' : ''}">
+                                    ${kw.is_highlight ? '⭐' : '🔑'} ${kw.keyword}
+                                    <span style="font-size: 11px; opacity: 0.7;">(${kw.frequency}次)</span>
+                                </span>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+
+                if (keywordsData.success && keywordsData.entities) {
+                    html += `<div class="extraction-title" style="margin-top: 20px;">🏢 实体识别</div>`;
+                    
+                    if (keywordsData.entities.organizations && keywordsData.entities.organizations.length > 0) {
+                        html += `
+                            <div class="entity-section">
+                                <div class="entity-label">组织机构：</div>
+                                <div class="news-keywords">
+                                    ${keywordsData.entities.organizations.map(org => `
+                                        <span class="news-keyword">🏢 ${org}</span>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    if (keywordsData.entities.locations && keywordsData.entities.locations.length > 0) {
+                        html += `
+                            <div class="entity-section">
+                                <div class="entity-label">地理位置：</div>
+                                <div class="news-keywords">
+                                    ${keywordsData.entities.locations.map(loc => `
+                                        <span class="news-keyword">📍 ${loc}</span>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    if (keywordsData.entities.products && keywordsData.entities.products.length > 0) {
+                        html += `
+                            <div class="entity-section">
+                                <div class="entity-label">能源产品：</div>
+                                <div class="news-keywords">
+                                    ${keywordsData.entities.products.map(prod => `
+                                        <span class="news-keyword">⚡ ${prod}</span>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+
+                html += '</div>';
+                resultDiv.innerHTML = html;
+
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="alert alert-error">
+                        ❌ 提取失败：${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        async function scrapeUrl() {
+            const url = document.getElementById('scrapeUrl').value.trim();
+            const source = document.getElementById('scrapeSource').value.trim();
+
+            if (!url) {
+                alert('请输入网页URL');
+                return;
+            }
+
+            const resultDiv = document.getElementById('scrapeResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = `
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    <div>正在抓取网页内容...</div>
+                </div>
+            `;
+
+            try {
+                const response = await fetch('/api/scrape_url', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        url: url,
+                        source_name: source
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-success">
+                            ✅ 抓取成功！新闻已添加到数据库
+                        </div>
+                        <div class="source-summary-card">
+                            <div class="source-name">📰 ${data.news.title}</div>
+                            <div class="news-meta" style="margin: 10px 0;">
+                                <span class="news-source">${data.news.source}</span>
+                                ${data.news.publish_date ? `<span>📅 ${data.news.publish_date}</span>` : ''}
+                            </div>
+                            ${data.news.summary ? `
+                                <div class="news-summary">
+                                    <div class="news-summary-title">📝 智能摘要</div>
+                                    <div>${data.news.summary}</div>
+                                </div>
+                            ` : ''}
+                            <div class="news-content">${data.news.content}</div>
+                            ${data.news.keywords && data.news.keywords.length > 0 ? `
+                                <div class="news-keywords" style="margin-top: 15px;">
+                                    ${data.news.keywords.map(kw => `
+                                        <span class="news-keyword">🔑 ${kw}</span>
+                                    `).join('')}
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                    
+                    document.getElementById('scrapeUrl').value = '';
+                    document.getElementById('scrapeSource').value = '';
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-error">
+                            ❌ 抓取失败：${data.error}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="alert alert-error">
+                        ❌ 网络错误：${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        document.getElementById('searchQuery').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            performSearch();
+        });
+    </script>
+</body>
+</html>
